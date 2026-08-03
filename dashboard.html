@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bobo City - Super Admin Dashboard</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js for data visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            bobo: {
+              bg: '#0B0D17',
+              panel: '#131728',
+              card: '#1B2035',
+              hover: '#242B46',
+              border: '#272F4B',
+              orange: '#FF9500',
+              purple: '#7C3AED',
+              teal: '#0D9488',
+              pink: '#EC4899',
+              green: '#10B981',
+              blue: '#3B82F6',
+              yellow: '#F59E0B'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #0B0D17;
+      color: #E2E8F0;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    /* Custom dark scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0D17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #272F4B;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #374151;
+    }
+
+    .glow-orange {
+      box-shadow: 0 0 15px rgba(255, 149, 0, 0.2);
+    }
+    .glow-purple {
+      box-shadow: 0 0 15px rgba(124, 58, 237, 0.2);
+    }
+
+    /* Pulse animation for operational status */
+    @keyframes pulse-fast {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.95); }
+    }
+    .status-pulse {
+      animation: pulse-fast 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col md:flex-row bg-bobo-bg text-slate-100 antialiased">
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside id="sidebar" class="w-full md:w-64 bg-bobo-panel border-r border-bobo-border flex flex-col justify-between shrink-0 z-30 transition-all duration-300">
+    <div>
+      <!-- Brand Logo Header -->
+      <div class="px-6 py-5 flex items-center justify-between border-b border-bobo-border/50">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('dashboard')">
+          <img src="./logo.png" alt="BOBO Logo" class="w-10 h-10 rounded-full object-cover border border-amber-400/50 shadow-md shadow-amber-950/50 shrink-0 hover:scale-105 transition-transform" />
+          <div>
+            <h1 class="font-extrabold tracking-wider text-lg text-white leading-none">
+              BOBO <span class="text-bobo-pink font-bold text-sm block tracking-widest">CITY</span>
+            </h1>
+          </div>
+        </div>
+        <button id="mobile-menu-toggle" class="md:hidden text-slate-400 hover:text-white" onclick="toggleMobileSidebar()">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="px-3 py-4 space-y-1 overflow-y-auto max-h-[calc(100vh-100px)]">
+        <a href="#" onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item active flex items-center gap-3.5 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200 bg-bobo-orange text-slate-950 shadow-md shadow-bobo-orange/20">
+          <i class="fa-solid fa-border-all w-5 text-center text-base"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="#" onclick="switchTab('city-overview')" id="nav-city-overview" class="nav-item flex items-center gap-3.5 px-4 py-2.5 rounded-xl font-medium text-sm text-slate-400 hover:text-slate-100 hover:bg-bobo-card transition-all duration-200">
+          <i class="fa-solid fa-city w-5 text-center text-base"></i>
+          <span>City Overview</span>
+        </a>
+        <a href="#" onclick="switchTab('store-owners')" id="nav-store-owners" class="nav-item flex items-center gap-3.5 px-4 py-2.5 rounded-xl font-medium text-sm text-slate-400 hover:text-slate-100 hover:bg-bobo-card transition-all duration-200">
+          <i class="fa-solid fa-store w-5 text-center text-base"></i>
+          <span>Store Owners</span>
+        </a>
+        <a href="#" onclick="switchTab('shoppers')" id="nav-shoppers" class="nav-item flex items-center gap-3.5 px-4 py-2.5 rounded-xl font-medium text-sm text-slate-400 hover:text-slate-100 hover:bg-bobo-card transition-all duration-200">
+          <i class="fa-solid fa-users w-5 text-center text-base"></i>
+          <span>Shoppers</span>
+        </a>
+        <a href="#" onclick="switchTab('orders')" id="nav-orders" class="nav-item flex items-center gap-3.5 px-4 py-2.5 rounded-xl font-medium text-sm text-slate-400 hover:text-slate-100 hover:bg-bobo-card transition-all duration-200">
+          <i class="fa-solid fa-shield-halved w-5 text-center text-base"></i>
+          <span>Orders</span>
+        </a>
+        <a href="#" onclick="switchTab('coi')" id="nav-coi" class="nav-item flex items-center gap-3.5 px-4 py-2.5 rounded-xl font-medium text-sm text-slate-400 hover:text-slate-100 hover:bg-bobo-card transition-all duration-200">
+          <i class="fa-solid fa-certificate w-5 text-center text-base"></i>
+          <span>COI Verifications</span>
+        </a>
+        <a href="#" onclick="switchTab('blockchain')" id="nav-blockchain" class="nav-item flex items-center gap-3.5 px-4 py-2.5 rounded-xl font-medium text-sm text-slate-400 hover:text-slate-100 hover:bg-bobo-card transition-all duration-200">
+          <i class="fa-solid fa-link w-5 text-center text-base"></i>
+          <span>Blockchain</span>
+        </a>
+        <a href="#" onclick="switchTab('provenance')" id="nav-provenance" class="nav-item flex items-center gap-3.5 px-4 py-2.5 rounded-xl font-medium text-sm text-slate-400 hover:text-slate-100 hover:bg-bobo-card transition-all duration-200">
+          <i class="fa-solid fa-box w-5 text-center text-base"></i>
+          <span>Provenance</span>
+        </a>
+        <a href="#" onclick="switchTab('analytics')" id="nav-analytics" class="nav-item flex items-center gap-3.5 px-4 py-2.5 rounded-xl font-medium text-sm text-slate-400 hover:text-slate-100 hover:bg-bobo-card transition-all duration-200">
+          <i class="fa-solid fa-chart-column w-5 text-center text-base"></i>
+          <span>Analytics</span>
+        </a>
+        <a href="#" onclick="switchTab('settings')" id="nav-settings" class="nav-item flex items-center gap-3.5 px-4 py-2.5 rounded-xl font-medium text-sm text-slate-400 hover:text-slate-100 hover:bg-bobo-card transition-all duration-200">
+          <i class="fa-solid fa-gear w-5 text-center text-base"></i>
+          <span>Settings</span>
+        </a>
+        <a href="#" onclick="switchTab('support')" id="nav-support" class="nav-item flex items-center gap-3.5 px-4 py-2.5 rounded-xl font-medium text-sm text-slate-400 hover:text-slate-100 hover:bg-bobo-card transition-all duration-200">
+          <i class="fa-solid fa-headset w-5 text-center text-base"></i>
+          <span>Support</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- BOBO CITY STATUS (Bottom Sidebar Card) -->
+    <div class="p-4 border-t border-bobo-border/60">
+      <div class="bg-bobo-card/80 border border-bobo-border rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase">BOBO CITY STATUS</span>
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="w-2 h-2 rounded-full bg-emerald-400 status-pulse"></div>
+          <span class="text-xs font-bold text-emerald-400">All Systems Operational</span>
+        </div>
+        <button onclick="showToast('System Health: 100% Operational across all nodes.')" class="w-full py-1.5 px-3 rounded-xl bg-bobo-panel hover:bg-bobo-hover border border-bobo-border text-[11px] font-semibold text-slate-300 hover:text-white transition flex items-center justify-between">
+          <span>View System Health</span>
+          <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col h-full overflow-hidden">
+    
+    <!-- TOP HEADER BAR -->
+    <header class="h-20 bg-[#0B0D17]/90 backdrop-blur-md border-b border-bobo-border/40 px-6 flex items-center justify-between shrink-0 z-20">
+      <div class="flex items-center gap-4">
+        <button class="md:hidden text-slate-300 text-xl" onclick="toggleMobileSidebar()">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div>
+          <h2 class="text-xl md:text-2xl font-bold text-white flex items-center gap-2">
+            <span>Welcome back, Jetty!</span> 
+            <span class="inline-block animate-bounce">👋</span>
+          </h2>
+          <p class="text-xs md:text-sm text-slate-400">Here's everything happening across BOBO City.</p>
+        </div>
+      </div>
+
+      <!-- Right Header Controls -->
+      <div class="flex items-center gap-3 md:gap-4">
+        <!-- Global Search Bar -->
+        <div class="relative hidden sm:block">
+          <input type="text" id="globalSearch" onkeyup="handleGlobalSearch(event)" placeholder="Search anything..." 
+            class="w-48 lg:w-64 bg-[#121626] border border-[#232a43] text-slate-200 text-xs rounded-xl pl-4 pr-10 py-2.5 focus:outline-none focus:border-bobo-orange focus:ring-1 focus:ring-bobo-orange transition-all placeholder:text-slate-500" />
+          <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+        </div>
+
+        <!-- Notifications Bell -->
+        <div class="relative flex items-center gap-4">
+          <div class="relative">
+            <button onclick="toggleNotifications()" class="relative p-2 rounded-full text-slate-300 hover:text-white transition">
+              <i class="fa-regular fa-bell text-lg"></i>
+              <span class="absolute top-0 right-0 w-4 h-4 bg-pink-500 text-white font-bold text-[10px] rounded-full flex items-center justify-center">5</span>
+            </button>
+            
+            <!-- Dropdown Notifications Menu -->
+            <div id="notifications-menu" class="hidden absolute right-0 mt-3 w-80 bg-bobo-card border border-bobo-border rounded-2xl shadow-2xl p-4 z-50">
+              <div class="flex items-center justify-between pb-3 border-b border-bobo-border mb-3">
+                <h4 class="font-bold text-sm text-white">Notifications</h4>
+                <span class="text-[11px] bg-bobo-pink/20 text-bobo-pink px-2 py-0.5 rounded-full font-semibold">5 Unread</span>
+              </div>
+              <div class="space-y-3 max-h-64 overflow-y-auto">
+                <div class="flex items-start gap-3 p-2 rounded-xl bg-bobo-panel hover:bg-bobo-hover cursor-pointer transition">
+                  <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-check text-xs"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs text-slate-200 font-medium">COI Verified for Ashanti Farms</p>
+                    <span class="text-[10px] text-slate-400">10 minutes ago</span>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3 p-2 rounded-xl bg-bobo-panel hover:bg-bobo-hover cursor-pointer transition">
+                  <div class="w-8 h-8 rounded-full bg-bobo-orange/20 text-bobo-orange flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-truck text-xs"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs text-slate-200 font-medium">Order #83721 Status updated to Ready</p>
+                    <span class="text-[10px] text-slate-400">25 minutes ago</span>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3 p-2 rounded-xl bg-bobo-panel hover:bg-bobo-hover cursor-pointer transition">
+                  <div class="w-8 h-8 rounded-full bg-bobo-purple/20 text-bobo-purple flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-user-plus text-xs"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs text-slate-200 font-medium">42 new shoppers joined today</p>
+                    <span class="text-[10px] text-slate-400">1 hour ago</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vertical Separator -->
+          <div class="h-6 w-[1px] bg-slate-800/80 hidden sm:block"></div>
+        </div>
+
+        <!-- User Profile Pill Card -->
+        <div class="bg-[#121626] border border-[#232a43] rounded-2xl px-3.5 py-1.5 flex items-center gap-3 hover:border-slate-600 transition cursor-pointer" onclick="showToast('Profile: Jetty (Super Admin)')">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" 
+               alt="Jetty Super Admin" 
+               class="w-9 h-9 rounded-full object-cover border border-slate-700 shadow-sm" 
+               onerror="this.src='https://placehold.co/100x100/1e293b/ffffff?text=J'"/>
+          <div class="hidden lg:block">
+            <h3 class="text-xs font-bold text-white leading-tight flex items-center gap-1.5">
+              Jetty <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+            </h3>
+            <p class="text-[10px] text-slate-400 font-medium">Super Admin</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN SCROLLABLE CONTENT BODY -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6" id="mainViewContainer">
+
+      <!-- VIEW 1: MAIN DASHBOARD PANEL -->
+      <div id="view-dashboard" class="space-y-6">
+        
+        <!-- TOP KPI STATS METRICS GRID (6 CARDS) -->
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 md:gap-4">
+          
+          <!-- Stat 1: Verified Businesses -->
+          <div class="bg-[#131028] border border-[#2c1d56] rounded-2xl p-4 flex items-center gap-3.5 hover:border-purple-500/40 transition-all cursor-pointer group" onclick="switchTab('store-owners')">
+            <div class="w-12 h-12 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-950/60 group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-shield text-lg"></i>
+            </div>
+            <div class="overflow-hidden">
+              <span class="text-[10px] font-bold tracking-wider text-slate-300 uppercase block truncate">Verified Businesses</span>
+              <div class="text-2xl font-extrabold text-white my-0.5">1,286</div>
+              <div class="text-[11px] font-medium text-emerald-400 flex items-center gap-1">
+                <span>↑</span> 18 this week
+              </div>
+            </div>
+          </div>
+
+          <!-- Stat 2: Active Shoppers -->
+          <div class="bg-[#0d1e24] border border-[#143c46] rounded-2xl p-4 flex items-center gap-3.5 hover:border-teal-500/40 transition-all cursor-pointer group" onclick="switchTab('shoppers')">
+            <div class="w-12 h-12 rounded-full bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-teal-950/60 group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-user text-lg"></i>
+            </div>
+            <div class="overflow-hidden">
+              <span class="text-[10px] font-bold tracking-wider text-slate-300 uppercase block truncate">Active Shoppers</span>
+              <div class="text-2xl font-extrabold text-white my-0.5">28,540</div>
+              <div class="text-[11px] font-medium text-emerald-400 flex items-center gap-1">
+                <span>↑</span> 1,320 this week
+              </div>
+            </div>
+          </div>
+
+          <!-- Stat 3: Orders This Week -->
+          <div class="bg-[#24160c] border border-[#482816] rounded-2xl p-4 flex items-center gap-3.5 hover:border-amber-500/40 transition-all cursor-pointer group" onclick="switchTab('orders')">
+            <div class="w-12 h-12 rounded-full bg-orange-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-orange-950/60 group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-box text-lg"></i>
+            </div>
+            <div class="overflow-hidden">
+              <span class="text-[10px] font-bold tracking-wider text-slate-300 uppercase block truncate">Orders This Week</span>
+              <div class="text-2xl font-extrabold text-white my-0.5">4,892</div>
+              <div class="text-[11px] font-medium text-emerald-400 flex items-center gap-1">
+                <span>↑</span> 642 this week
+              </div>
+            </div>
+          </div>
+
+          <!-- Stat 4: GMV This Week -->
+          <div class="bg-[#240c1b] border border-[#4a1638] rounded-2xl p-4 flex items-center gap-3.5 hover:border-pink-500/40 transition-all cursor-pointer group" onclick="switchTab('analytics')">
+            <div class="w-12 h-12 rounded-full bg-pink-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-pink-950/60 group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-dollar-sign text-lg"></i>
+            </div>
+            <div class="overflow-hidden">
+              <span class="text-[10px] font-bold tracking-wider text-slate-300 uppercase block truncate">GMV This Week</span>
+              <div class="text-2xl font-extrabold text-white my-0.5">$782,450</div>
+              <div class="text-[11px] font-medium text-emerald-400 flex items-center gap-1">
+                <span>↑</span> 12% this week
+              </div>
+            </div>
+          </div>
+
+          <!-- Stat 5: Trust Score Avg -->
+          <div class="bg-[#241c0c] border border-[#4a3816] rounded-2xl p-4 flex items-center gap-3.5 hover:border-yellow-500/40 transition-all cursor-pointer group" onclick="switchTab('coi')">
+            <div class="w-12 h-12 rounded-full bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-amber-950/60 group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-star text-lg"></i>
+            </div>
+            <div class="overflow-hidden">
+              <span class="text-[10px] font-bold tracking-wider text-slate-300 uppercase block truncate">Trust Score Avg.</span>
+              <div class="text-2xl font-extrabold text-white my-0.5">4.7/5</div>
+              <div class="text-[11px] font-medium text-emerald-400 flex items-center gap-1">
+                <span>↑</span> 0.2 this week
+              </div>
+            </div>
+          </div>
+
+          <!-- Stat 6: Total Members -->
+          <div class="bg-[#0e162b] border border-[#1b2b52] rounded-2xl p-4 flex items-center gap-3.5 hover:border-blue-500/40 transition-all cursor-pointer group" onclick="switchTab('shoppers')">
+            <div class="w-12 h-12 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-950/60 group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-users text-lg"></i>
+            </div>
+            <div class="overflow-hidden">
+              <span class="text-[10px] font-bold tracking-wider text-slate-300 uppercase block truncate">Total Members</span>
+              <div class="text-2xl font-extrabold text-white my-0.5">32,614</div>
+              <div class="text-[11px] font-medium text-emerald-400 flex items-center gap-1">
+                <span>↑</span> 1,842 this week
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- MIDDLE SECTION GRID (COI NET STATUSES | ORDER STATUSES | PROVENANCE SNAPSHOT) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          
+          <!-- CARD 1: COI NET STATUSES (4 Cols) -->
+          <div class="lg:col-span-4 bg-[#131728] border border-[#272F4B] rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-bobo-border/40">
+              <h3 class="font-bold text-sm tracking-wide text-white uppercase relative pb-1">
+                <span>COI NET STATUSES</span>
+                <span class="absolute bottom-0 left-0 w-12 h-0.5 bg-bobo-pink rounded-full"></span>
+              </h3>
+              <a href="#" onclick="switchTab('coi')" class="text-xs font-semibold text-bobo-pink hover:underline">View All</a>
+            </div>
+
+            <!-- Donut Chart & Legend Container -->
+            <div class="flex items-center justify-between gap-3 py-2">
+              <div class="relative w-36 h-36 flex items-center justify-center shrink-0">
+                <canvas id="coiChart"></canvas>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+                  <span class="text-xl font-black text-white leading-none">1,286</span>
+                  <span class="text-[10px] text-slate-400 font-medium mt-0.5">Total COIs</span>
+                </div>
+              </div>
+
+              <!-- Stats Legend -->
+              <div class="space-y-3 text-xs flex-1 pl-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-teal-500 shrink-0"></span>
+                  <span class="text-slate-200 font-medium">Active</span>
+                  <span class="font-bold text-white ml-auto">1,032</span>
+                  <span class="text-[10px] text-slate-400 font-semibold w-8 text-right">80%</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-orange-500 shrink-0"></span>
+                  <div>
+                    <span class="text-slate-200 font-medium block leading-tight">Expiring Soon</span>
+                    <span class="text-[9px] text-slate-400 block">(within 30 days)</span>
+                  </div>
+                  <span class="font-bold text-white ml-auto">176</span>
+                  <span class="text-[10px] text-slate-400 font-semibold w-8 text-right">16%</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-pink-500 shrink-0"></span>
+                  <span class="text-slate-200 font-medium">Inactive</span>
+                  <span class="font-bold text-white ml-auto">54</span>
+                  <span class="text-[10px] text-slate-400 font-semibold w-8 text-right">4%</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+                  <span class="text-slate-200 font-medium">Revoked</span>
+                  <span class="font-bold text-white ml-auto">24</span>
+                  <span class="text-[10px] text-slate-400 font-semibold w-8 text-right">2%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Expiration Alert Banner -->
+            <div onclick="switchTab('coi')" class="bg-[#181835] hover:bg-[#1f1f44] border border-[#2b2b52] rounded-xl p-3 flex items-center justify-between cursor-pointer transition group">
+              <div class="flex items-center gap-2.5 text-xs text-slate-300 font-medium">
+                <div class="w-6 h-6 rounded-md bg-purple-900/50 text-purple-400 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-box text-xs"></i>
+                </div>
+                <span>Nest Expiration <strong class="text-white">17 COIs</strong> in the next 7 days</span>
+              </div>
+              <i class="fa-solid fa-arrow-right text-xs text-slate-400 group-hover:translate-x-1 transition-transform"></i>
+            </div>
+          </div>
+
+          <!-- CARD 2: ORDER STATUSES & RECENT ORDERS (5 Cols) -->
+          <div class="lg:col-span-5 bg-[#131728] border border-[#272F4B] rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-bobo-border/40">
+              <h3 class="font-bold text-sm tracking-wide text-white uppercase">ORDER STATUSES</h3>
+              <a href="#" onclick="switchTab('orders')" class="text-xs font-semibold text-bobo-pink hover:underline">View All Orders</a>
+            </div>
+
+            <!-- Top Pipeline Status Stepper (5 steps with connected line) -->
+            <div class="relative py-1">
+              <div class="absolute top-5 left-6 right-6 h-[2px] bg-slate-800/80 -z-0"></div>
+              <div class="grid grid-cols-5 gap-1 text-center relative z-10">
+                
+                <div>
+                  <div class="w-10 h-10 rounded-full bg-teal-500/20 text-teal-400 border border-teal-500/30 flex items-center justify-center mx-auto mb-1.5 bg-[#131728] shadow-sm">
+                    <i class="fa-regular fa-clipboard text-sm"></i>
+                  </div>
+                  <span class="text-[11px] text-slate-400 font-medium block">Placed</span>
+                  <span class="text-xs font-extrabold text-white">1,250</span>
+                </div>
+
+                <div>
+                  <div class="w-10 h-10 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30 flex items-center justify-center mx-auto mb-1.5 bg-[#131728] shadow-sm">
+                    <i class="fa-solid fa-truck text-sm"></i>
+                  </div>
+                  <span class="text-[11px] text-slate-400 font-medium block">In Transit</span>
+                  <span class="text-xs font-extrabold text-white">2,814</span>
+                </div>
+
+                <div>
+                  <div class="w-10 h-10 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center mx-auto mb-1.5 bg-[#131728] shadow-sm">
+                    <i class="fa-solid fa-location-dot text-sm"></i>
+                  </div>
+                  <span class="text-[11px] text-slate-400 font-medium block">At Branch</span>
+                  <span class="text-xs font-extrabold text-white">1,202</span>
+                </div>
+
+                <div>
+                  <div class="w-10 h-10 rounded-full bg-pink-500/20 text-pink-400 border border-pink-500/30 flex items-center justify-center mx-auto mb-1.5 bg-[#131728] shadow-sm">
+                    <i class="fa-solid fa-bag-shopping text-sm"></i>
+                  </div>
+                  <span class="text-[11px] text-slate-400 font-medium block">Ready</span>
+                  <span class="text-xs font-extrabold text-white">1,204</span>
+                </div>
+
+                <div>
+                  <div class="w-10 h-10 rounded-full bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center mx-auto mb-1.5 bg-[#131728] shadow-sm">
+                    <i class="fa-solid fa-check text-sm"></i>
+                  </div>
+                  <span class="text-[11px] text-slate-400 font-medium block">Picked Up</span>
+                  <span class="text-xs font-extrabold text-white">932</span>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Recent Orders List Section -->
+            <div class="space-y-2">
+              <h4 class="text-xs font-bold tracking-wider text-slate-300 uppercase">Recent Orders</h4>
+              <div class="space-y-2 text-xs">
+                
+                <div onclick="openOrderModal('83721')" class="p-2.5 rounded-xl bg-[#0b0e1a] hover:bg-[#12172a] border border-[#1f263e] flex items-center justify-between cursor-pointer transition">
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono text-slate-400 text-xs">#83721</span>
+                    <span class="font-semibold text-white">Manle Video Imports</span>
+                    <span class="text-[11px] text-slate-400 flex items-center gap-1"><i class="fa-solid fa-location-dot text-[10px]"></i> Atlantic Branch</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-md text-[10px] bg-pink-600 text-white font-bold">Ready</span>
+                    <span class="text-[10px] text-slate-400">2m ago</span>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                  </div>
+                </div>
+
+                <div onclick="openOrderModal('83722')" class="p-2.5 rounded-xl bg-[#0b0e1a] hover:bg-[#12172a] border border-[#1f263e] flex items-center justify-between cursor-pointer transition">
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono text-slate-400 text-xs">#83722</span>
+                    <span class="font-semibold text-white">Heritage Naturals</span>
+                    <span class="text-[11px] text-slate-400 flex items-center gap-1"><i class="fa-solid fa-location-dot text-[10px]"></i> Mitca Branch</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-md text-[10px] bg-amber-500 text-slate-950 font-bold">At Branch</span>
+                    <span class="text-[10px] text-slate-400">18m ago</span>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                  </div>
+                </div>
+
+                <div onclick="openOrderModal('83724')" class="p-2.5 rounded-xl bg-[#0b0e1a] hover:bg-[#12172a] border border-[#1f263e] flex items-center justify-between cursor-pointer transition">
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono text-slate-400 text-xs">#83724</span>
+                    <span class="font-semibold text-white">Roots & Culture</span>
+                    <span class="text-[11px] text-slate-400 flex items-center gap-1"><i class="fa-solid fa-location-dot text-[10px]"></i> Chicago Branch</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-md text-[10px] bg-teal-600 text-white font-bold">At Transit</span>
+                    <span class="text-[10px] text-slate-400">13m ago</span>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                  </div>
+                </div>
+
+                <div onclick="openOrderModal('83724')" class="p-2.5 rounded-xl bg-[#0b0e1a] hover:bg-[#12172a] border border-[#1f263e] flex items-center justify-between cursor-pointer transition">
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono text-slate-400 text-xs">#83724</span>
+                    <span class="font-semibold text-white">Taste of Legos</span>
+                    <span class="text-[11px] text-slate-400 flex items-center gap-1"><i class="fa-solid fa-location-dot text-[10px]"></i> Houston Branch</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-md text-[10px] bg-teal-600 text-white font-bold">In Transit</span>
+                    <span class="text-[10px] text-slate-400">1h ago</span>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                  </div>
+                </div>
+
+                <div onclick="openOrderModal('83725')" class="p-2.5 rounded-xl bg-[#0b0e1a] hover:bg-[#12172a] border border-[#1f263e] flex items-center justify-between cursor-pointer transition">
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono text-slate-400 text-xs">#83725</span>
+                    <span class="font-semibold text-white">African Threads Co.</span>
+                    <span class="text-[11px] text-slate-400 flex items-center gap-1"><i class="fa-solid fa-location-dot text-[10px]"></i> LA Branch</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-md text-[10px] bg-slate-700 text-slate-200 font-bold">Placed</span>
+                    <span class="text-[10px] text-slate-400">2h ago</span>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- View All Orders Button -->
+            <button onclick="switchTab('orders')" class="w-full py-3 rounded-xl bg-[#d92672] hover:bg-pink-600 text-white font-bold text-xs transition-all shadow-md shadow-pink-900/30 flex items-center justify-center gap-2">
+              <span>View All Orders</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+          </div>
+
+          <!-- CARD 3: PROVENANCE SNAPSHOT (3 Cols) -->
+          <div class="lg:col-span-3 bg-[#131728] border border-[#272F4B] rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-bobo-border/40">
+              <h3 class="font-bold text-sm tracking-wide text-white uppercase">PROVENANCE SNAPSHOT</h3>
+              <a href="#" onclick="switchTab('provenance')" class="text-xs font-semibold text-bobo-pink hover:underline">View All</a>
+            </div>
+
+            <!-- Tracked Quick Metrics (3 horizontal styled cards) -->
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2.5 rounded-2xl bg-[#0d2228] border border-[#14424c] flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-teal-500/20 text-teal-400 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+                </div>
+                <div class="text-left overflow-hidden">
+                  <span class="text-sm font-extrabold text-white block leading-none">1,642</span>
+                  <span class="text-[9px] text-slate-400 block font-medium mt-0.5 truncate">Products</span>
+                </div>
+              </div>
+
+              <div class="p-2.5 rounded-2xl bg-[#271a0e] border border-[#4d2f16] flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-globe text-xs"></i>
+                </div>
+                <div class="text-left overflow-hidden">
+                  <span class="text-sm font-extrabold text-white block leading-none">42</span>
+                  <span class="text-[9px] text-slate-400 block font-medium mt-0.5 truncate">Countries</span>
+                </div>
+              </div>
+
+              <div class="p-2.5 rounded-2xl bg-[#270e1d] border border-[#4d1637] flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-pink-500/20 text-pink-400 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-store text-xs"></i>
+                </div>
+                <div class="text-left overflow-hidden">
+                  <span class="text-sm font-extrabold text-white block leading-none">312</span>
+                  <span class="text-[9px] text-slate-400 block font-medium mt-0.5 truncate">Suppliers</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Product Origins Section -->
+            <div class="space-y-2">
+              <h4 class="text-xs font-bold tracking-wider text-slate-300 uppercase">Recent Product Origins</h4>
+              <div class="bg-[#0b0e1a] border border-[#1f263e] rounded-2xl p-2.5 space-y-2">
+                
+                <div class="p-2 rounded-xl bg-[#12172a]/70 hover:bg-[#12172a] flex items-center justify-between transition cursor-pointer" onclick="showToast('Provenance details loaded for Raw Shea Butter')">
+                  <div class="flex items-center gap-2.5">
+                    <img src="https://images.unsplash.com/photo-1608248597263-0057e43a4522?w=80&auto=format&fit=crop&q=80" class="w-9 h-9 rounded-lg object-cover border border-[#272F4B]" onerror="this.src='https://placehold.co/80x80/2a2f4c/ffffff?text=Shea'"/>
+                    <div>
+                      <h5 class="font-bold text-white text-xs leading-tight">Raw Shea Butter</h5>
+                      <span class="text-[10px] text-slate-400 block font-mono">SKU: SHB-801</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <div class="text-right">
+                      <span class="text-[9px] text-slate-400 block">Sourced from</span>
+                      <span class="font-bold text-slate-200 text-xs flex items-center gap-1 justify-end">🇬🇭 Ghana</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                  </div>
+                </div>
+
+                <div class="p-2 rounded-xl bg-[#12172a]/70 hover:bg-[#12172a] flex items-center justify-between transition cursor-pointer" onclick="showToast('Provenance details loaded for Organic Coffee Beans')">
+                  <div class="flex items-center gap-2.5">
+                    <img src="https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=80&auto=format&fit=crop&q=80" class="w-9 h-9 rounded-lg object-cover border border-[#272F4B]" onerror="this.src='https://placehold.co/80x80/2a2f4c/ffffff?text=Coffee'"/>
+                    <div>
+                      <h5 class="font-bold text-white text-xs leading-tight">Organic Coffee Beans</h5>
+                      <span class="text-[10px] text-slate-400 block font-mono">SKU: GCF-502</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <div class="text-right">
+                      <span class="text-[9px] text-slate-400 block">Sourced from</span>
+                      <span class="font-bold text-slate-200 text-xs flex items-center gap-1 justify-end">🇪🇹 Ethiopia</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                  </div>
+                </div>
+
+                <div class="p-2 rounded-xl bg-[#12172a]/70 hover:bg-[#12172a] flex items-center justify-between transition cursor-pointer" onclick="showToast('Provenance details loaded for Black Soap')">
+                  <div class="flex items-center gap-2.5">
+                    <img src="https://images.unsplash.com/photo-1607006344380-b6775a0824a7?w=80&auto=format&fit=crop&q=80" class="w-9 h-9 rounded-lg object-cover border border-[#272F4B]" onerror="this.src='https://placehold.co/80x80/2a2f4c/ffffff?text=Soap'"/>
+                    <div>
+                      <h5 class="font-bold text-white text-xs leading-tight">Black Soap</h5>
+                      <span class="text-[10px] text-slate-400 block font-mono">SKU: HB7-802</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <div class="text-right">
+                      <span class="text-[9px] text-slate-400 block">Sourced from</span>
+                      <span class="font-bold text-slate-200 text-xs flex items-center gap-1 justify-end">🇳🇬 Nigaria</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                  </div>
+                </div>
+
+                <div class="p-2 rounded-xl bg-[#12172a]/70 hover:bg-[#12172a] flex items-center justify-between transition cursor-pointer" onclick="showToast('Provenance details loaded for Hibiscus Tea')">
+                  <div class="flex items-center gap-2.5">
+                    <img src="https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=80&auto=format&fit=crop&q=80" class="w-9 h-9 rounded-lg object-cover border border-[#272F4B]" onerror="this.src='https://placehold.co/80x80/2a2f4c/ffffff?text=Tea'"/>
+                    <div>
+                      <h5 class="font-bold text-white text-xs leading-tight">Hibiscus Tea</h5>
+                      <span class="text-[10px] text-slate-400 block font-mono">SKU: HBT-004</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <div class="text-right">
+                      <span class="text-[9px] text-slate-400 block">Sourced from</span>
+                      <span class="font-bold text-slate-200 text-xs flex items-center gap-1 justify-end">🇪🇬 Egypt</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- View Full Provenance Ledger Button -->
+            <button onclick="switchTab('provenance')" class="w-full py-3 rounded-xl bg-[#0d7a76] hover:bg-teal-600 text-white font-bold text-xs transition-all shadow-md shadow-teal-900/30 flex items-center justify-center gap-2">
+              <span>View Full Provenance Ledger</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- BOTTOM SECTION: BLOCKCHAIN ACTIVITY (GoTrace Timeline) -->
+        <div class="bg-[#131728] border border-[#272F4B] rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-bobo-border/40">
+            <h3 class="font-bold text-sm tracking-wide text-white uppercase flex items-center gap-2">
+              <span>BLOCKCHAIN ACTIVITY</span>
+              <span class="text-xs font-mono text-slate-400 font-normal">(GoTrace)</span>
+            </h3>
+            <a href="#" onclick="switchTab('blockchain')" class="text-xs font-semibold text-bobo-pink hover:underline flex items-center gap-1">View Ledger &rarr;</a>
+          </div>
+
+          <!-- Horizontal Node Stepper Activity Chain -->
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-4 md:gap-2 items-center relative py-1">
+            
+            <!-- Step 1: COI NFT Minted -->
+            <div class="flex items-center gap-3 relative group cursor-pointer" onclick="showToast('Blockchain Hash: 0x82f...91a2 Verified')">
+              <div class="w-12 h-12 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-emerald-950/70 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-file-contract text-lg"></i>
+              </div>
+              <div class="overflow-hidden flex-1">
+                <h5 class="text-xs font-bold text-white leading-snug truncate">COI NFT Minted</h5>
+                <p class="text-[11px] text-slate-400 truncate">Achanti Farms (Supplier)</p>
+                <span class="text-[10px] text-slate-500 font-medium">10m ago</span>
+              </div>
+              <div class="hidden md:block absolute -right-2 top-1/2 -translate-y-1/2 text-slate-600 font-mono text-xs pointer-events-none z-10">----&gt;</div>
+            </div>
+
+            <!-- Step 2: Package Scanned In -->
+            <div class="flex items-center gap-3 relative group cursor-pointer" onclick="showToast('Blockchain Hash: 0x31a...72bf Verified')">
+              <div class="w-12 h-12 rounded-full bg-orange-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-orange-950/70 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-qrcode text-lg"></i>
+              </div>
+              <div class="overflow-hidden flex-1">
+                <h5 class="text-xs font-bold text-white leading-snug truncate">Package Scanned In</h5>
+                <p class="text-[11px] text-slate-400 truncate">GT-83305-ACE-001</p>
+                <p class="text-[11px] text-slate-400 truncate">Atlanta Branch</p>
+                <span class="text-[10px] text-slate-500 font-medium">45m ago</span>
+              </div>
+              <div class="hidden md:block absolute -right-2 top-1/2 -translate-y-1/2 text-slate-600 font-mono text-xs pointer-events-none z-10">----&gt;</div>
+            </div>
+
+            <!-- Step 3: Custody Transferred -->
+            <div class="flex items-center gap-3 relative group cursor-pointer" onclick="showToast('Blockchain Hash: 0x14e...88c1 Verified')">
+              <div class="w-12 h-12 rounded-full bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-amber-950/70 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-arrow-right-arrow-left text-lg"></i>
+              </div>
+              <div class="overflow-hidden flex-1">
+                <h5 class="text-xs font-bold text-white leading-snug truncate">Custody Transferred</h5>
+                <p class="text-[11px] text-slate-400 truncate">to Atlanta Branch</p>
+                <span class="text-[10px] text-slate-500 font-medium">1h ago</span>
+              </div>
+              <div class="hidden md:block absolute -right-2 top-1/2 -translate-y-1/2 text-slate-600 font-mono text-xs pointer-events-none z-10">----&gt;</div>
+            </div>
+
+            <!-- Step 4: Order Ready -->
+            <div class="flex items-center gap-3 relative group cursor-pointer" onclick="showToast('Blockchain Hash: 0x92c...311f Verified')">
+              <div class="w-12 h-12 rounded-full bg-pink-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-pink-950/70 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-bag-shopping text-lg"></i>
+              </div>
+              <div class="overflow-hidden flex-1">
+                <h5 class="text-xs font-bold text-white leading-snug truncate">Order Ready</h5>
+                <p class="text-[11px] text-slate-400 truncate">#83731</p>
+                <p class="text-[11px] text-slate-400 truncate">Atlanta Branch</p>
+                <span class="text-[10px] text-slate-500 font-medium">3h ago</span>
+              </div>
+              <div class="hidden md:block absolute -right-2 top-1/2 -translate-y-1/2 text-slate-600 font-mono text-xs pointer-events-none z-10">----&gt;</div>
+            </div>
+
+            <!-- Step 5: Order Picked Up -->
+            <div class="flex items-center gap-3 relative group cursor-pointer" onclick="showToast('Blockchain Hash: 0x77d...00a4 Verified')">
+              <div class="w-12 h-12 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-indigo-950/70 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-check text-lg"></i>
+              </div>
+              <div class="overflow-hidden flex-1">
+                <h5 class="text-xs font-bold text-white leading-snug truncate">Order Picked Up</h5>
+                <p class="text-[11px] text-slate-400 truncate">#83719</p>
+                <p class="text-[11px] text-slate-400 truncate">Atlanta Branch</p>
+                <span class="text-[10px] text-slate-500 font-medium">3h ago</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- DYNAMIC SUB-VIEWS (City Overview, Orders, Provenance, Blockchain, etc.) -->
+      
+      <!-- SUB-VIEW: ORDERS -->
+      <div id="view-orders" class="hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold text-white">All Orders Management</h2>
+          <button onclick="switchTab('dashboard')" class="text-xs px-3 py-1.5 rounded-lg bg-bobo-card hover:bg-bobo-hover text-slate-300 border border-bobo-border">
+            &larr; Back to Dashboard
+          </button>
+        </div>
+        
+        <div class="bg-bobo-panel border border-bobo-border rounded-2xl p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <input type="text" placeholder="Filter orders by ID or Merchant..." class="w-full sm:w-72 bg-bobo-bg border border-bobo-border text-xs rounded-xl px-4 py-2 text-white focus:outline-none focus:border-bobo-orange" />
+            <div class="flex gap-2">
+              <button class="px-3 py-1.5 rounded-xl bg-bobo-orange text-slate-950 font-bold text-xs">All (4,892)</button>
+              <button class="px-3 py-1.5 rounded-xl bg-bobo-card text-slate-400 text-xs hover:text-white">In Transit</button>
+              <button class="px-3 py-1.5 rounded-xl bg-bobo-card text-slate-400 text-xs hover:text-white">Ready</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="text-slate-400 border-b border-bobo-border uppercase text-[10px]">
+                <tr>
+                  <th class="py-3 px-2">Order ID</th>
+                  <th class="py-3 px-2">Merchant Name</th>
+                  <th class="py-3 px-2">Branch Location</th>
+                  <th class="py-3 px-2">Items</th>
+                  <th class="py-3 px-2">Value</th>
+                  <th class="py-3 px-2">Status</th>
+                  <th class="py-3 px-2 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-bobo-border/50">
+                <tr class="hover:bg-bobo-card/50">
+                  <td class="py-3 px-2 font-bold text-bobo-orange">#83721</td>
+                  <td class="py-3 px-2">Mama Africa Imports</td>
+                  <td class="py-3 px-2">Atlanta Branch</td>
+                  <td class="py-3 px-2">3 items</td>
+                  <td class="py-3 px-2 font-bold">$340.00</td>
+                  <td class="py-3 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] bg-pink-500/20 text-bobo-pink font-bold">Ready</span></td>
+                  <td class="py-3 px-2 text-right">
+                    <button onclick="openOrderModal('83721')" class="text-xs text-bobo-orange hover:underline font-bold">Inspect</button>
+                  </td>
+                </tr>
+                <tr class="hover:bg-bobo-card/50">
+                  <td class="py-3 px-2 font-bold text-bobo-orange">#83722</td>
+                  <td class="py-3 px-2">Heritage Naturals</td>
+                  <td class="py-3 px-2">Miami Branch</td>
+                  <td class="py-3 px-2">12 items</td>
+                  <td class="py-3 px-2 font-bold">$1,250.00</td>
+                  <td class="py-3 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/20 text-bobo-orange font-bold">At Branch</span></td>
+                  <td class="py-3 px-2 text-right">
+                    <button onclick="openOrderModal('83722')" class="text-xs text-bobo-orange hover:underline font-bold">Inspect</button>
+                  </td>
+                </tr>
+                <tr class="hover:bg-bobo-card/50">
+                  <td class="py-3 px-2 font-bold text-bobo-orange">#83723</td>
+                  <td class="py-3 px-2">Golden Coast Traders</td>
+                  <td class="py-3 px-2">Dallas Branch</td>
+                  <td class="py-3 px-2">5 items</td>
+                  <td class="py-3 px-2 font-bold">$680.50</td>
+                  <td class="py-3 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-400 font-bold">Picked Up</span></td>
+                  <td class="py-3 px-2 text-right">
+                    <button onclick="openOrderModal('83723')" class="text-xs text-bobo-orange hover:underline font-bold">Inspect</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW: PROVENANCE LEDGER -->
+      <div id="view-provenance" class="hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold text-white">Full Provenance Supply Chain Ledger</h2>
+          <button onclick="switchTab('dashboard')" class="text-xs px-3 py-1.5 rounded-lg bg-bobo-card hover:bg-bobo-hover text-slate-300 border border-bobo-border">
+            &larr; Back to Dashboard
+          </button>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-5 rounded-2xl bg-bobo-panel border border-bobo-border flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center text-xl font-bold">
+              <i class="fa-solid fa-boxes-packing"></i>
+            </div>
+            <div>
+              <div class="text-2xl font-black text-white">1,642</div>
+              <div class="text-xs text-slate-400">Total Tracked Products</div>
+            </div>
+          </div>
+          <div class="p-5 rounded-2xl bg-bobo-panel border border-bobo-border flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-bobo-orange/20 text-bobo-orange flex items-center justify-center text-xl font-bold">
+              <i class="fa-solid fa-globe"></i>
+            </div>
+            <div>
+              <div class="text-2xl font-black text-white">42 Countries</div>
+              <div class="text-xs text-slate-400">Global Sourcing Network</div>
+            </div>
+          </div>
+          <div class="p-5 rounded-2xl bg-bobo-panel border border-bobo-border flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-bobo-pink/20 text-bobo-pink flex items-center justify-center text-xl font-bold">
+              <i class="fa-solid fa-shield-check"></i>
+            </div>
+            <div>
+              <div class="text-2xl font-black text-white">100% Verified</div>
+              <div class="text-xs text-slate-400">Blockchain Certified Origins</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GENERIC GENERIC SUB-VIEW PLACEHOLDER FOR OTHER NAV ITEMS -->
+      <div id="view-generic" class="hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <h2 id="generic-title" class="text-xl font-bold text-white">Section Title</h2>
+          <button onclick="switchTab('dashboard')" class="text-xs px-3 py-1.5 rounded-lg bg-bobo-card hover:bg-bobo-hover text-slate-300 border border-bobo-border">
+            &larr; Back to Dashboard
+          </button>
+        </div>
+        <div class="p-8 rounded-2xl bg-bobo-panel border border-bobo-border text-center space-y-3">
+          <i class="fa-solid fa-cubes text-4xl text-bobo-orange"></i>
+          <h3 class="text-lg font-bold text-white">Live Data Module Active</h3>
+          <p class="text-xs text-slate-400 max-w-md mx-auto">This sub-module is connected to the BOBO City GraphQL endpoint. Real-time updates are synchronized every 30 seconds.</p>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL: ORDER DETAILS -->
+  <div id="orderModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-bobo-panel border border-bobo-border w-full max-w-md rounded-2xl p-6 space-y-4 shadow-2xl relative">
+      <button onclick="closeModal('orderModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-bobo-pink/20 text-bobo-pink flex items-center justify-center font-bold">
+          <i class="fa-solid fa-box-open text-lg"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-base text-white" id="modalOrderId">Order #83721</h3>
+          <p class="text-xs text-slate-400" id="modalOrderMerchant">Mama Africa Imports</p>
+        </div>
+      </div>
+
+      <div class="space-y-3 py-3 border-y border-bobo-border text-xs">
+        <div class="flex justify-between">
+          <span class="text-slate-400">Current Status:</span>
+          <span class="font-bold text-bobo-pink">Ready for Dispatch</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Destination Hub:</span>
+          <span class="font-semibold text-white">Atlanta Distribution Hub</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Items:</span>
+          <span class="font-semibold text-white">Raw Shea Butter (x2), Hibiscus Tea (x1)</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Verification Hash:</span>
+          <span class="font-mono text-bobo-orange text-[10px]">0x92f8...a41b</span>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <button onclick="showToast('Order status updated!'); closeModal('orderModal')" class="flex-1 py-2 rounded-xl bg-bobo-orange text-slate-950 font-bold text-xs hover:bg-amber-400 transition">
+          Update Status
+        </button>
+        <button onclick="closeModal('orderModal')" class="py-2 px-4 rounded-xl bg-bobo-card border border-bobo-border text-slate-300 font-semibold text-xs hover:bg-bobo-hover transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast" class="fixed bottom-6 right-6 hidden bg-bobo-card border border-bobo-orange text-white px-4 py-3 rounded-xl shadow-2xl z-50 text-xs font-semibold flex items-center gap-3">
+    <i class="fa-solid fa-circle-check text-bobo-orange text-sm"></i>
+    <span id="toastMessage">Action completed successfully.</span>
+  </div>
+
+  <script>
+    // Initialize Chart.js Doughnut for COI Net Statuses
+    window.addEventListener('DOMContentLoaded', () => {
+      const ctx = document.getElementById('coiChart');
+      if (ctx) {
+        new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Active', 'Expiring Soon', 'Inactive', 'Revoked'],
+            datasets: [{
+              data: [1032, 176, 54, 24],
+              backgroundColor: ['#14B8A6', '#F97316', '#EC4899', '#94A3B8'],
+              borderWidth: 0,
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            cutout: '75%',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#1B2035',
+                titleColor: '#FFFFFF',
+                bodyColor: '#CBD5E1',
+                borderColor: '#272F4B',
+                borderWidth: 1,
+                padding: 10,
+                displayColors: true
+              }
+            }
+          }
+        });
+      }
+    });
+
+    // Tab Navigation Handler
+    function switchTab(tabId) {
+      // Deactivate all nav items styling
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active', 'bg-bobo-orange', 'text-slate-950', 'shadow-md', 'shadow-bobo-orange/20');
+        item.classList.add('text-slate-400', 'hover:text-slate-100', 'hover:bg-bobo-card');
+      });
+
+      // Activate target nav item if exists
+      const targetNav = document.getElementById(`nav-${tabId}`);
+      if (targetNav) {
+        targetNav.classList.add('active', 'bg-bobo-orange', 'text-slate-950', 'shadow-md', 'shadow-bobo-orange/20');
+        targetNav.classList.remove('text-slate-400', 'hover:text-slate-100', 'hover:bg-bobo-card');
+      }
+
+      // Hide all main view containers
+      document.getElementById('view-dashboard').classList.add('hidden');
+      document.getElementById('view-orders').classList.add('hidden');
+      document.getElementById('view-provenance').classList.add('hidden');
+      document.getElementById('view-generic').classList.add('hidden');
+
+      // Show specific view
+      if (tabId === 'dashboard') {
+        document.getElementById('view-dashboard').classList.remove('hidden');
+      } else if (tabId === 'orders') {
+        document.getElementById('view-orders').classList.remove('hidden');
+      } else if (tabId === 'provenance') {
+        document.getElementById('view-provenance').classList.remove('hidden');
+      } else {
+        document.getElementById('generic-title').innerText = tabId.replace('-', ' ').toUpperCase();
+        document.getElementById('view-generic').classList.remove('hidden');
+      }
+
+      // Close mobile menu if open
+      if (window.innerWidth < 768) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+      }
+    }
+
+    // Toggle Mobile Navigation Drawer
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.toggle('hidden');
+    }
+
+    // Toggle Notifications Menu Dropdown
+    function toggleNotifications() {
+      const menu = document.getElementById('notifications-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    // Open Order Detail Modal
+    function openOrderModal(orderId) {
+      document.getElementById('modalOrderId').innerText = `Order #${orderId}`;
+      document.getElementById('orderModal').classList.remove('hidden');
+    }
+
+    // Close Modal
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    // Interactive Toast Notification
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').innerText = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3500);
+    }
+
+    // Global Search Bar Handler
+    function handleGlobalSearch(e) {
+      if (e.key === 'Enter') {
+        const query = e.target.value.trim();
+        if (query) {
+          showToast(`Searching Bobo City ledger for "${query}"...`);
+        }
+      }
+    }
+  </script>
+</body>
+</html> 
